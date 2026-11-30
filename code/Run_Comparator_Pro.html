@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>5K Run Comparator Pro</title>
+<script src='https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js'></script>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#0f172a;color:#e2e8f0;max-width:1400px;margin:auto;padding:20px}
+h1{margin:0 0 20px}
+.card{background:#1e293b;border-radius:12px;padding:18px;margin:12px 0}
+.drop{border:2px dashed #64748b;padding:30px;text-align:center;width:48%;display:inline-block;box-sizing:border-box}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #334155}th{text-align:left}td{text-align:right}.left{text-align:left}
+.good{color:#22c55e;font-weight:bold}.bad{color:#ef4444;font-weight:bold}.neutral{color:#cbd5e1}
+.small{color:#94a3b8;font-size:.9em}
+</style></head><body>
+<h1>🏃 5K Run Comparator Pro</h1>
+<div class='card'>Drag or select two Garmin CSV files. Only the first 5 km is analysed.</div>
+<div class='drop'><input type='file' id='a'><br>Run A</div>
+<div class='drop'><input type='file' id='b'><br>Run B</div>
+<div id='results'></div>
+<script>
+let runs={};
+function fmtTime(sec){let m=Math.floor(sec/60);let s=Math.round(sec%60);return `${m}:${String(s).padStart(2,'0')}`;}
+function fmtPace(secpk){let m=Math.floor(secpk/60),s=Math.round(secpk%60);return `${m}:${String(s).padStart(2,'0')}/km`;}
+function analyse(txt,name){
+ let d=Papa.parse(txt,{header:true,dynamicTyping:true}).data.filter(r=>r.cadence>0&&r.distance!=null);
+ let start=d[0].distance; d=d.filter(r=>r.distance<=start+5000);
+ const avg=c=>d.reduce((a,b)=>a+(+b[c]||0),0)/d.filter(x=>x[c]!=null&&x[c]!=='').length;
+ const secs=d.length; const dist=d[d.length-1].distance-start;
+ return {name,time:secs,pace:secs/(dist/1000),hr:avg('heart_rate'),cad:avg('cadence'),step:avg('step_length'),vo:avg('vertical_oscillation')/10,vr:avg('vertical_ratio'),ct:avg('contact_time')};
+}
+function colour(metric,d){
+ const lowerBetter=['time','pace','vo','vr','ct'];
+ if(Math.abs(d)<0.0001)return 'neutral';
+ return (lowerBetter.includes(metric)?d<0:d>0)?'good':'bad';
+}
+function row(label,key,fmt=(v)=>v.toFixed(1)){
+ const x=runs.a[key], y=runs.b[key], d=y-x;
+ let delta=(key==='time'||key==='pace')?(d>0?'+':'')+fmtTime(Math.abs(d)):(d>0?'+':'')+d.toFixed(2);
+ return `<tr><td class='left'>${label}</td><td>${fmt(x)}</td><td>${fmt(y)}</td><td class='${colour(key,d)}'>${delta}</td></tr>`;
+ }
+function render(){if(!runs.a||!runs.b)return;
+ results.innerHTML=`<div class='card'><b>${runs.a.name}</b> vs <b>${runs.b.name}</b><table>
+ <tr><th>Metric</th><th>Run A</th><th>Run B</th><th>Delta</th></tr>
+ ${row('5K Time','time',fmtTime)}
+ ${row('Pace','pace',fmtPace)}
+ ${row('Heart Rate','hr',v=>v.toFixed(0)+' bpm')}
+ ${row('Cadence','cad',v=>v.toFixed(1)+' spm')}
+ ${row('Step Length','step',v=>v.toFixed(3)+' m')}
+ ${row('Vertical Oscillation','vo',v=>v.toFixed(2)+' cm')}
+ ${row('Vertical Ratio','vr',v=>v.toFixed(2)+' %')}
+ ${row('Ground Contact Time','ct',v=>v.toFixed(0)+' ms')}
+ </table><p class='small'>Green = better • Red = worse • Lower is better for time, pace, vertical metrics and contact time.</p></div>`;
+}
+[a,b].forEach((el,i)=>el.onchange=e=>{const f=e.target.files[0],r=new FileReader();r.onload=x=>{runs[i?'b':'a']=analyse(x.target.result,f.name);render();};r.readAsText(f);});
+</script></body></html>

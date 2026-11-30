@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- saved from url=(0059)file:///C:/Users/denni/Downloads/run_compare_dashboard.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>5K Run Comparator</title>
+<script src="./5K Run Comparator_files/papaparse.min.js.download"></script>
+<style>
+body{font-family:Arial,sans-serif;max-width:1200px;margin:20px auto;padding:20px}
+.drop{border:2px dashed #888;padding:20px;margin:10px;width:45%;display:inline-block}
+table{border-collapse:collapse;width:100%;margin-top:20px}
+th,td{border:1px solid #ccc;padding:8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+</style></head><body>
+<h1>5K Run Comparison Dashboard</h1>
+<p>Drag two Garmin CSV exports below. Analysis automatically uses only the first 5km.</p>
+<div class="drop"><input type="file" id="f1"></div>
+<div class="drop"><input type="file" id="f2"></div>
+<div id="out"><table>
+ <tbody><tr><th>Metric</th><th>Run 1</th><th>Run 2</th></tr>
+ <tr><td>Time (min)</td><td>30.27</td><td>30.55</td></tr>
+ <tr><td>Pace (min/km)</td><td>6.054</td><td>6.112</td></tr>
+ <tr><td>Heart Rate</td><td>136.7</td><td>123.0</td></tr>
+ <tr><td>Cadence</td><td>168.3</td><td>167.5</td></tr>
+ <tr><td>Step Length</td><td>0.981</td><td>0.975</td></tr>
+ <tr><td>Vertical Oscillation (cm)</td><td>8.66</td><td>8.67</td></tr>
+ <tr><td>Vertical Ratio (%)</td><td>8.83</td><td>8.90</td></tr>
+ <tr><td>Ground Contact Time</td><td>272.3</td><td>274.2</td></tr>
+ </tbody></table></div>
+<script>
+let runs={};
+function analyse(csv){
+ const r=Papa.parse(csv,{header:true,dynamicTyping:true}).data;
+ let d=r.filter(x=>x.cadence>0 && x.distance!=null);
+ const start=d[0].distance,cut=start+5000;
+ d=d.filter(x=>x.distance<=cut);
+ const avg=c=>d.reduce((a,b)=>a+(+b[c]||0),0)/d.filter(x=>x[c]!=null && x[c]!== '').length;
+ const dist=d[d.length-1].distance-start;
+ const secs=d.length;
+ return {
+ time:(secs/60).toFixed(2), pace:((secs/60)/(dist/1000)).toFixed(3),
+ hr:avg('heart_rate').toFixed(1),cad:avg('cadence').toFixed(1),
+ step:avg('step_length').toFixed(3),vo:(avg('vertical_oscillation')/10).toFixed(2),
+ vr:avg('vertical_ratio').toFixed(2),ct:avg('contact_time').toFixed(1)
+ }
+}
+function render(){
+ if(!runs.a||!runs.b) return;
+ const a=runs.a,b=runs.b;
+ document.getElementById('out').innerHTML=`<table>
+ <tr><th>Metric</th><th>Run 1</th><th>Run 2</th></tr>
+ <tr><td>Time (min)</td><td>${a.time}</td><td>${b.time}</td></tr>
+ <tr><td>Pace (min/km)</td><td>${a.pace}</td><td>${b.pace}</td></tr>
+ <tr><td>Heart Rate</td><td>${a.hr}</td><td>${b.hr}</td></tr>
+ <tr><td>Cadence</td><td>${a.cad}</td><td>${b.cad}</td></tr>
+ <tr><td>Step Length</td><td>${a.step}</td><td>${b.step}</td></tr>
+ <tr><td>Vertical Oscillation (cm)</td><td>${a.vo}</td><td>${b.vo}</td></tr>
+ <tr><td>Vertical Ratio (%)</td><td>${a.vr}</td><td>${b.vr}</td></tr>
+ <tr><td>Ground Contact Time</td><td>${a.ct}</td><td>${b.ct}</td></tr>
+ </table>`;
+ }
+ f1.onchange=e=>{const fr=new FileReader();fr.onload=x=>{runs.a=analyse(x.target.result);render();};fr.readAsText(e.target.files[0]);};
+ f2.onchange=e=>{const fr=new FileReader();fr.onload=x=>{runs.b=analyse(x.target.result);render();};fr.readAsText(e.target.files[0]);};
+</script>
+</body></html>
