@@ -54,7 +54,7 @@ function render(){
   return;
  }
  runs.a.metrics=a;runs.b.metrics=b;
- results.innerHTML=`<div class='card'><b>${runs.a.name}</b> vs <b>${runs.b.name}</b><table>
+ results.innerHTML=`<div class='card'><b>Run A:</b> ${runs.a.name}<br><b>Run B:</b> ${runs.b.name}<table>
  <tr><th>Metric</th><th>Run A</th><th>Run B</th><th>Delta</th></tr>
  ${row(`${targetKm}K Time`,'time',fmtTime)}
  ${row('Pace','pace',fmtPace)}
