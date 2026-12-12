@@ -7,8 +7,8 @@ running exports and supporting Python scripts for preparing CSV data.
 
 ## Dashboards
 
-- [5K Run Comparator Pro](code/Run_Comparator_Pro.html) compares the first 5 km
-  of two Garmin run exports.
+- [Run Comparator Pro](code/Run_Comparator_Pro.html) compares two Garmin run
+  exports over a selectable whole-kilometre distance (5 km by default).
 - [Interval Dynamics Viewer](code/interval-dynamics-viewer.html) explores
   interval and running-dynamics metrics.
 - [Lap Split Viewer](code/lap-split-viewer.html) reviews per-lap run data.
@@ -17,22 +17,23 @@ Open an HTML file directly in a modern browser. All dashboards run locally;
 an internet connection is only required when a dashboard loads its third-party
 chart or CSV library.
 
-## 5K Run Comparator Pro
+## Run Comparator Pro
 
-[`5K Run Comparator Pro`](code/Run_Comparator_Pro.html) is a browser-based dashboard for comparing the first 5 km of two Garmin CSV run exports.
+[`Run Comparator Pro`](code/Run_Comparator_Pro.html) is a browser-based dashboard for comparing two Garmin CSV run exports over a selected distance.
 
 ### Features
 
 - Compares Run A and Run B side by side
-- Automatically uses only the first 5 km from each activity
+- Analyses the first 5 km by default, with support for other whole-kilometre distances
 - Calculates 5K time, average pace, heart rate, cadence, step length, vertical oscillation, vertical ratio, and ground contact time
 - Highlights differences in green or red, with lower time, pace, vertical metrics, and contact time treated as better
 
 ### Using it
 
 1. Open `code/Run_Comparator_Pro.html` in a modern web browser.
-2. Select or drag a Garmin CSV file into both file areas.
-3. Read the comparison table that appears automatically after both files are loaded.
+2. Choose a whole-kilometre distance (5 km by default).
+3. Select a Garmin CSV file for each run.
+4. Read the comparison table that appears after both files are loaded.
 
 An internet connection is required for the Papa Parse library loaded from the jsDelivr CDN.
 
