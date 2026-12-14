@@ -63,7 +63,18 @@ def create_yearly_files(daily_data):
 
     yearly_rows = defaultdict(list)
 
-    for date_text, row in daily_data.items():
+    sorted_daily_data = sorted(
+        daily_data.items(),
+        key=lambda item: datetime.strptime(
+            item[0],
+            DATE_FORMAT_IN,
+        ),
+    )
+
+    for surrogate_key, (date_text, row) in enumerate(
+        sorted_daily_data,
+        start=1,
+    ):
 
         date_obj = datetime.strptime(
             date_text,
@@ -76,6 +87,7 @@ def create_yearly_files(daily_data):
 
         yearly_rows[date_obj.year].append(
             {
+                "ID": surrogate_key,
                 "Date": date_obj.strftime(
                     DATE_FORMAT_OUT
                 ),
@@ -105,6 +117,7 @@ def create_yearly_files(daily_data):
             writer = csv.DictWriter(
                 f,
                 fieldnames=[
+                    "ID",
                     "Date",
                     "Stones",
                     "Lbs",
