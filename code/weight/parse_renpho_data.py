@@ -24,7 +24,7 @@ def parse_weight(weight_text: str):
     total_lbs = stones * 14 + lbs
     kg = total_lbs * POUNDS_TO_KG
 
-    return stones, lbs, round(kg, 4)
+    return stones, lbs, round(kg, 2)
 
 
 def keep_earliest_measurement_per_day(csv_rows):
