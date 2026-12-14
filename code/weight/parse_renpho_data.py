@@ -6,6 +6,8 @@ from datetime import datetime
 POUNDS_TO_KG = 0.45359237
 DATE_FORMAT_IN = "%Y.%m.%d"
 DATE_FORMAT_OUT = "%Y-%m-%d"
+TIME_FORMAT_IN = "%H:%M:%S"
+TIME_FORMAT_OUT = "%H:%M"
 
 
 def parse_weight(weight_text: str):
@@ -81,6 +83,12 @@ def create_yearly_files(daily_data):
             DATE_FORMAT_IN
         )
 
+        time_text = row["Time"].strip()
+        time_obj = datetime.strptime(
+            time_text,
+            TIME_FORMAT_IN
+        )
+
         stones, lbs, kg = parse_weight(
             row["Weight(st+lb)"]
         )
@@ -90,6 +98,9 @@ def create_yearly_files(daily_data):
                 "ID": surrogate_key,
                 "Date": date_obj.strftime(
                     DATE_FORMAT_OUT
+                ),
+                "Time": time_obj.strftime(
+                    TIME_FORMAT_OUT
                 ),
                 "Stones": stones,
                 "Lbs": lbs,
@@ -119,6 +130,7 @@ def create_yearly_files(daily_data):
                 fieldnames=[
                     "ID",
                     "Date",
+                    "Time",
                     "Stones",
                     "Lbs",
                     "Kg",
