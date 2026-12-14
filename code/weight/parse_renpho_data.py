@@ -89,6 +89,8 @@ def create_yearly_files(daily_data):
             TIME_FORMAT_IN
         )
 
+        remarks = row["Remarks"].strip()
+
         stones, lbs, kg = parse_weight(
             row["Weight(st+lb)"]
         )
@@ -105,6 +107,7 @@ def create_yearly_files(daily_data):
                 "Stones": stones,
                 "Lbs": lbs,
                 "Kg": kg,
+                "Remarks": remarks
             }
         )
 
@@ -134,6 +137,7 @@ def create_yearly_files(daily_data):
                     "Stones",
                     "Lbs",
                     "Kg",
+                    "Remarks"
                 ],
             )
 
