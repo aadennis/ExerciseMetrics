@@ -124,7 +124,7 @@ def create_yearly_files(daily_data):
         )
 
         output_file = Path(
-            f"DenWeight-{year}.csv"
+            f"c:/temp/DenWeight-{year}.csv"
         )
 
         with open(
@@ -159,7 +159,7 @@ def create_yearly_files(daily_data):
 def main():
 
     source_file = Path(
-        "code/weight/RENPHO-Health-2026-12-14.csv"
+        "c:/temp/RENPHO-Health-2026-12-14.csv"
     )
 
     print(
