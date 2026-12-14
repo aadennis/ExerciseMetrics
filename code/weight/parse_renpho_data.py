@@ -4,8 +4,10 @@ from collections import defaultdict
 from datetime import datetime
 
 POUNDS_TO_KG = 0.45359237
+
 DATE_FORMAT_IN = "%Y.%m.%d"
 DATE_FORMAT_OUT = "%Y-%m-%d"
+
 TIME_FORMAT_IN = "%H:%M:%S"
 TIME_FORMAT_OUT = "%H:%M"
 
@@ -24,7 +26,7 @@ def parse_weight(weight_text: str):
     total_lbs = stones * 14 + lbs
     kg = total_lbs * POUNDS_TO_KG
 
-    return stones, lbs, round(kg, 2)
+    return stones, lbs, round(kg, 4)
 
 
 def keep_earliest_measurement_per_day(csv_rows):
@@ -80,16 +82,20 @@ def create_yearly_files(daily_data):
 
         date_obj = datetime.strptime(
             date_text,
-            DATE_FORMAT_IN
+            DATE_FORMAT_IN,
         )
 
         time_text = row["Time"].strip()
+
         time_obj = datetime.strptime(
             time_text,
-            TIME_FORMAT_IN
+            TIME_FORMAT_IN,
         )
 
-        remarks = row["Remarks"].strip() if row["Remarks"].strip() != "--" else None
+        remarks = row["Remarks"].strip()
+
+        if not remarks or remarks == "--":
+            remarks = None
 
         stones, lbs, kg = parse_weight(
             row["Weight(st+lb)"]
@@ -107,7 +113,7 @@ def create_yearly_files(daily_data):
                 "Stones": stones,
                 "Lbs": lbs,
                 "Kg": kg,
-                "Remarks": remarks
+                "Remarks": remarks,
             }
         )
 
@@ -137,7 +143,7 @@ def create_yearly_files(daily_data):
                     "Stones",
                     "Lbs",
                     "Kg",
-                    "Remarks"
+                    "Remarks",
                 ],
             )
 
