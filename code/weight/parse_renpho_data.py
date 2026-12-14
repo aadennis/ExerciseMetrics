@@ -89,7 +89,7 @@ def create_yearly_files(daily_data):
             TIME_FORMAT_IN
         )
 
-        remarks = row["Remarks"].strip()
+        remarks = row["Remarks"].strip() if row["Remarks"].strip() != "--" else None
 
         stones, lbs, kg = parse_weight(
             row["Weight(st+lb)"]
