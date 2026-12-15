@@ -214,14 +214,16 @@ function paceFromSpeed(speedMs) {
 
 function formatPace(p) {
   if (p == null || !isFinite(p)) return '--:--';
-  const mins = Math.floor(p);
-  const secs = Math.round((p - mins) * 60);
+  const totalSecs = Math.round(p * 60);
+  const mins = Math.floor(totalSecs / 60);
+  const secs = totalSecs % 60;
   return mins + ':' + String(secs).padStart(2, '0');
 }
 
 function formatDuration(sec) {
-  const m = Math.floor(sec / 60);
-  const s = Math.round(sec % 60);
+  const totalSecs = Math.round(sec);
+  const m = Math.floor(totalSecs / 60);
+  const s = totalSecs % 60;
   return m + ':' + String(s).padStart(2, '0');
 }
 
@@ -406,8 +408,7 @@ function buildLineChart(id, rowsA, extractFn, rowsB, opts) {
     max: maxSec,
     ticks: Object.assign({}, opt.scales.x.ticks, {
       callback: function(val) {
-        const m = Math.floor(val / 60), s = Math.round(val % 60);
-        return m + ':' + String(s).padStart(2, '0');
+        return formatDuration(val);
       }
     })
   });
