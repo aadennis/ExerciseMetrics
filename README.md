@@ -88,6 +88,32 @@ python -m pip install -r requirements.txt
   files for use by the dashboards.
 - `code/get_workout_intervals.py` calculates distances for named segments in a
   specific Garmin interval workout from an activity CSV export.
+- `code/weight/parse_renpho_data.py` converts a RENPHO Health weight export
+  into yearly CSV files, retaining only the earliest valid measurement for
+  each date.
+
+### RENPHO weight export
+
+Before running [`parse_renpho_data.py`](code/weight/parse_renpho_data.py),
+update the source path in `main` to the location of the exported RENPHO CSV.
+The default input is `c:/temp/RENPHO-Health-2026-12-14.csv`.
+
+```powershell
+python code/weight/parse_renpho_data.py
+```
+
+The script reads the export's `Date`, `Time`, `Weight(st+lb)`, and `Remarks`
+columns. It skips rows with missing or placeholder values and keeps the earliest
+valid weight recorded for each date. It writes one UTF-8 CSV per year to
+`c:/temp/DenWeight-<year>.csv`, with these columns:
+
+- `ID`
+- `Date` (`YYYY-MM-DD`)
+- `Time` (`HH:MM`)
+- `Stones`
+- `Lbs`
+- `Kg`
+- `Remarks`
 
 The utility scripts use local paths and environment configuration as described
 in their source code. Review those settings before running a script.

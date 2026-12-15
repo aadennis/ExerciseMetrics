@@ -1,85 +1,339 @@
-<!DOCTYPE html><html><head><meta charset='utf-8'>
-<meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>Run Comparator Pro</title>
-<script src='https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js'></script>
-<style>
-body{font-family:Segoe UI,Arial,sans-serif;background:#0f172a;color:#e2e8f0;max-width:1400px;margin:auto;padding:20px}
-h1{margin:0 0 20px}
-.card{background:#1e293b;border-radius:12px;padding:18px;margin:12px 0}
-.drop{border:2px dashed #64748b;padding:30px;text-align:center;width:48%;display:inline-block;box-sizing:border-box}
-table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #334155}th{text-align:right}th:first-child{text-align:left}td{text-align:right}.left{text-align:left}
-.good{color:#22c55e;font-weight:bold}.bad{color:#ef4444;font-weight:bold}.neutral{color:#cbd5e1}
-.small{color:#94a3b8;font-size:.9em}
-</style></head><body>
-<h1>🏃 Run Comparator Pro</h1>
-<div class='card'>
- <label for='distanceKm'>Distance to compare (km):</label>
- <input id='distanceKm' type='number' min='1' step='1' value='5' required>
- <p class='small'>Enter a whole number of kilometres. The default is 5 km.</p>
- <p id='distanceHelp'>Drag or select two Garmin CSV files. The first 5 km will be analysed.</p>
-</div>
-<div class='drop'><input type='file' id='a'><br>Run A</div>
-<div class='drop'><input type='file' id='b'><br>Run B</div>
-<div id='results'></div>
-<script>
-let runs={};
-function fmtTime(sec){let m=Math.floor(sec/60);let s=Math.round(sec%60);return `${m}:${String(s).padStart(2,'0')}`;}
-function fmtPace(secpk){let m=Math.floor(secpk/60),s=Math.round(secpk%60);return `${m}:${String(s).padStart(2,'0')}/km`;}
-function analyse(rows,name,targetKm){
- let d=rows.filter(r=>r.cadence>0&&r.distance!=null);
- if(!d.length)return {error:`${name} has no usable running data.`};
- let start=d[0].distance;
- if(d[d.length-1].distance<start+targetKm*1000)return {error:`${name} does not contain ${targetKm} km of usable distance.`};
- d=d.filter(r=>r.distance<=start+targetKm*1000);
- const avg=c=>d.reduce((a,b)=>a+(+b[c]||0),0)/d.filter(x=>x[c]!=null&&x[c]!=='').length;
- const secs=d.length; const dist=d[d.length-1].distance-start;
- return {name,time:secs,pace:secs/(dist/1000),hr:avg('heart_rate'),cad:avg('cadence'),step:avg('step_length'),vo:avg('vertical_oscillation')/10,vr:avg('vertical_ratio'),ct:avg('contact_time')};
-}
-function colour(metric,d){
- const lowerBetter=['time','pace','vo','vr','ct'];
- if(Math.abs(d)<0.0001)return 'neutral';
- return (lowerBetter.includes(metric)?d<0:d>0)?'good':'bad';
-}
-function render(){
- const targetKm=distanceKm.valueAsNumber;
- distanceHelp.textContent=`Drag or select two Garmin CSV files. The first ${Number.isInteger(targetKm)&&targetKm>0?targetKm:5} km will be analysed.`;
- if(!distanceKm.checkValidity()||!Number.isInteger(targetKm)){
-  results.innerHTML="<div class='card'>Enter a whole number of kilometres greater than zero.</div>";
-  return;
- }
- if(!runs.a||!runs.b)return;
- const a=analyse(runs.a.rows,runs.a.name,targetKm),b=analyse(runs.b.rows,runs.b.name,targetKm);
- if(a.error||b.error){
-  results.innerHTML=`<div class='card'>${a.error||b.error}</div>`;
-  return;
- }
- runs.a.metrics=a;runs.b.metrics=b;
- results.innerHTML=`<div class='card'><b>Run A:</b> ${runs.a.name}<br><b>Run B:</b> ${runs.b.name}<table>
- <tr><th>Metric</th><th>Run A</th><th>Run B</th><th>Delta</th></tr>
- ${row(`${targetKm}K Time`,'time',fmtTime)}
- ${row('Pace','pace',fmtPace)}
- ${row('Heart Rate','hr',v=>v.toFixed(0)+' bpm')}
- ${row('Cadence','cad',v=>v.toFixed(1)+' spm')}
- ${row('Step Length','step',v=>v.toFixed(3)+' m')}
- ${row('Vertical Oscillation','vo',v=>v.toFixed(2)+' cm')}
- ${row('Vertical Ratio','vr',v=>v.toFixed(2)+' %')}
- ${row('Ground Contact Time','ct',v=>v.toFixed(0)+' ms')}
- </table><p class='small'>Green = better • Red = worse • Lower is better for time, pace, vertical metrics and contact time.</p></div>`;
-}
-function row(label,key,fmt=(v)=>v.toFixed(1)){
- const x=runs.a.metrics[key], y=runs.b.metrics[key], d=y-x;
- let delta=(key==='time'||key==='pace')?(d>0?'+':'')+fmtTime(Math.abs(d)):(d>0?'+':'')+d.toFixed(2);
- return `<tr><td class='left'>${label}</td><td>${fmt(x)}</td><td>${fmt(y)}</td><td class='${colour(key,d)}'>${delta}</td></tr>`;
-}
-distanceKm.addEventListener('input',render);
-[a,b].forEach((el,i)=>el.onchange=e=>{
- const f=e.target.files[0];
- if(!f)return;
- const r=new FileReader();
- r.onload=x=>{
-  runs[i?'b':'a']={name:f.name,rows:Papa.parse(x.target.result,{header:true,dynamicTyping:true}).data};
-  render();
- };
- r.readAsText(f);
-});
-</script></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run Comparator Pro</title>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    body {
+      font-family: Segoe UI, Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      max-width: 1400px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 12px 0;
+    }
+
+    .drop {
+      border: 2px dashed #64748b;
+      padding: 30px;
+      text-align: center;
+      width: 48%;
+      display: inline-block;
+      box-sizing: border-box;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #334155;
+      text-align: right;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    .left {
+      text-align: left;
+    }
+
+    .good {
+      color: #22c55e;
+      font-weight: bold;
+    }
+
+    .bad {
+      color: #ef4444;
+      font-weight: bold;
+    }
+
+    .neutral {
+      color: #cbd5e1;
+    }
+
+    .small {
+      color: #94a3b8;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏃 Run Comparator Pro</h1>
+
+  <div class="card">
+    <label for="distanceKm">Distance to compare (km):</label>
+    <input id="distanceKm" type="number" min="1" step="1" value="5" required>
+    <p class="small">Enter a whole number of kilometres. The default is 5 km.</p>
+    <p id="distanceHelp">Drag or select two Garmin CSV files. The first 5 km will be analysed.</p>
+  </div>
+
+  <div class="drop">
+    <input type="file" id="a"><br>
+    Run A
+  </div>
+
+  <div class="drop">
+    <input type="file" id="b"><br>
+    Run B
+  </div>
+
+  <div id="results"></div>
+
+  <script>
+    let runs = {};
+
+    /**
+     * Formats an elapsed time in seconds as M:SS.
+     * @param {number} sec - Elapsed time in seconds.
+     * @returns {string} The formatted time.
+     */
+    function fmtTime(sec) {
+      const totalSeconds = Math.round(sec);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    /**
+     * Formats seconds per kilometre as M:SS/km.
+     * @param {number} secPerKm - Pace in seconds per kilometre.
+     * @returns {string} The formatted pace.
+     */
+    function fmtPace(secPerKm) {
+      const totalSeconds = Math.round(secPerKm);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes}:${String(seconds).padStart(2, "0")}/km`;
+    }
+
+    /**
+     * Analyses a run over the requested distance.
+     * @param {Array<object>} rows - Parsed CSV rows.
+     * @param {string} name - Run filename.
+     * @param {number} targetKm - Requested comparison distance.
+     * @returns {object} Calculated metrics or an error object.
+     */
+    function analyse(rows, name, targetKm) {
+      const usableRows = rows.filter(
+        row => row.cadence > 0 && row.distance != null
+      );
+
+      if (!usableRows.length) {
+        return { error: `${name} has no usable running data.` };
+      }
+
+      const startDistance = usableRows[0].distance;
+      const targetDistance = startDistance + targetKm * 1000;
+
+      if (usableRows[usableRows.length - 1].distance < targetDistance) {
+        return {
+          error: `${name} does not contain ${targetKm} km of usable distance.`
+        };
+      }
+
+      const distanceRows = usableRows.filter(
+        row => row.distance <= targetDistance
+      );
+
+      const average = column => {
+        const values = distanceRows.filter(
+          row => row[column] != null && row[column] !== ""
+        );
+        const total = values.reduce(
+          (sum, row) => sum + (+row[column] || 0),
+          0
+        );
+        return values.length ? total / values.length : 0;
+      };
+
+      const seconds = distanceRows.length;
+      const distanceMetres =
+        distanceRows[distanceRows.length - 1].distance - startDistance;
+
+      return {
+        name,
+        time: seconds,
+        pace: seconds / (distanceMetres / 1000),
+        hr: average("heart_rate"),
+        cad: average("cadence"),
+        step: average("step_length"),
+        vo: average("vertical_oscillation") / 10,
+        vr: average("vertical_ratio"),
+        ct: average("contact_time")
+      };
+    }
+
+    /**
+     * Returns the CSS class for a metric delta.
+     * @param {string} metric - Metric key.
+     * @param {number} delta - Change from Run A to Run B.
+     * @returns {string} CSS class name.
+     */
+    function colour(metric, delta) {
+      const lowerBetter = ["time", "pace", "vo", "vr", "ct"];
+
+      if (Math.abs(delta) < 0.0001) {
+        return "neutral";
+      }
+
+      const isBetter = lowerBetter.includes(metric)
+        ? delta < 0
+        : delta > 0;
+
+      return isBetter ? "good" : "bad";
+    }
+
+    /**
+     * Renders the comparison table when both runs are available.
+     * @returns {void}
+     */
+    function render() {
+      const targetKm = distanceKm.valueAsNumber;
+      const validDistance =
+        Number.isInteger(targetKm) && targetKm > 0;
+
+      distanceHelp.textContent =
+        `Drag or select two Garmin CSV files. The first ` +
+        `${validDistance ? targetKm : 5} km will be analysed.`;
+
+      if (!distanceKm.checkValidity() || !validDistance) {
+        results.innerHTML =
+          "<div class='card'>" +
+          "Enter a whole number of kilometres greater than zero." +
+          "</div>";
+        return;
+      }
+
+      if (!runs.a || !runs.b) {
+        return;
+      }
+
+      const runA = analyse(
+        runs.a.rows,
+        runs.a.name,
+        targetKm
+      );
+      const runB = analyse(
+        runs.b.rows,
+        runs.b.name,
+        targetKm
+      );
+
+      if (runA.error || runB.error) {
+        results.innerHTML =
+          `<div class="card">${runA.error || runB.error}</div>`;
+        return;
+      }
+
+      runs.a.metrics = runA;
+      runs.b.metrics = runB;
+
+      results.innerHTML = `
+        <div class="card">
+          <b>Run A:</b> ${runs.a.name}<br>
+          <b>Run B:</b> ${runs.b.name}
+          <table>
+            <tr>
+              <th>Metric</th>
+              <th>Run A</th>
+              <th>Run B</th>
+              <th>Delta</th>
+            </tr>
+            ${row(`${targetKm}K Time`, "time", fmtTime)}
+            ${row("Pace", "pace", fmtPace)}
+            ${row("Heart Rate", "hr", value => value.toFixed(0) + " bpm")}
+            ${row("Cadence", "cad", value => value.toFixed(1) + " spm")}
+            ${row("Step Length", "step", value => value.toFixed(3) + " m")}
+            ${row("Vertical Oscillation", "vo", value => value.toFixed(2) + " cm")}
+            ${row("Vertical Ratio", "vr", value => value.toFixed(2) + " %")}
+            ${row("Ground Contact Time", "ct", value => value.toFixed(0) + " ms")}
+          </table>
+          <p class="small">
+            Green = better • Red = worse • Lower is better for time, pace,
+            vertical metrics and contact time.
+          </p>
+        </div>
+      `;
+    }
+
+    /**
+     * Builds one comparison table row.
+     * @param {string} label - Metric display name.
+     * @param {string} key - Metric key.
+     * @param {function(number): string} format - Value formatting function.
+     * @returns {string} HTML table row.
+     */
+    function row(label, key, format = value => value.toFixed(1)) {
+      const runAValue = runs.a.metrics[key];
+      const runBValue = runs.b.metrics[key];
+      const delta = runBValue - runAValue;
+
+      const formattedDelta =
+        key === "time" || key === "pace"
+          ? (delta > 0 ? "+" : "") + fmtTime(Math.abs(delta))
+          : (delta > 0 ? "+" : "") + delta.toFixed(2);
+
+      return `
+        <tr>
+          <td class="left">${label}</td>
+          <td>${format(runAValue)}</td>
+          <td>${format(runBValue)}</td>
+          <td class="${colour(key, delta)}">${formattedDelta}</td>
+        </tr>
+      `;
+    }
+
+    distanceKm.addEventListener("input", render);
+
+    [a, b].forEach((element, index) => {
+      element.onchange = event => {
+        const file = event.target.files[0];
+
+        if (!file) {
+          return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = loadEvent => {
+          const parsed = Papa.parse(
+            loadEvent.target.result,
+            {
+              header: true,
+              dynamicTyping: true
+            }
+          );
+
+          runs[index ? "b" : "a"] = {
+            name: file.name,
+            rows: parsed.data
+          };
+
+          render();
+        };
+
+        reader.readAsText(file);
+      };
+    });
+  </script>
+</body>
+</html>

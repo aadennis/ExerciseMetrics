@@ -1,3 +1,14 @@
+"""Convert a RENPHO Health weight export into yearly CSV files.
+
+The source export is read from ``c:/temp/RENPHO-Health-2026-12-14.csv``.
+For each date, the script keeps only the earliest valid measurement, converts
+the RENPHO stone-and-pound weight format to kilograms, and writes one CSV per
+year to ``c:/temp/DenWeight-<year>.csv``.
+
+Run this script after updating the source path in ``main`` to point to the
+RENPHO export being processed.
+"""
+
 from pathlib import Path
 import csv
 from collections import defaultdict
@@ -13,9 +24,18 @@ TIME_FORMAT_OUT = "%H:%M"
 
 
 def parse_weight(weight_text: str):
-    """
-    Convert RENPHO weight format (e.g. '12:6.2')
-    into stones, lbs and kg.
+    """Convert a RENPHO weight value into stones, pounds, and kilograms.
+
+    Args:
+        weight_text: RENPHO weight in ``<stones>:<pounds>`` format, for example
+            ``12:6.2``.
+
+    Returns:
+        A tuple containing stones, pounds, and kilograms rounded to four decimal
+        places.
+
+    Raises:
+        ValueError: If the weight cannot be split or converted to numeric values.
     """
 
     stones_text, lbs_text = weight_text.split(":")
@@ -30,9 +50,16 @@ def parse_weight(weight_text: str):
 
 
 def keep_earliest_measurement_per_day(csv_rows):
-    """
-    Return a dictionary containing the earliest
-    measurement for each date.
+    """Select the earliest valid measurement for each date.
+
+    Rows with a missing date, time, or weight, or with a weight of ``--``, are
+    excluded. Comparison of times uses the RENPHO ``HH:MM:SS`` text format.
+
+    Args:
+        csv_rows: Rows returned by ``csv.DictReader`` for the RENPHO export.
+
+    Returns:
+        A dictionary keyed by RENPHO date whose values are the selected rows.
     """
 
     daily_data = {}
@@ -64,6 +91,15 @@ def keep_earliest_measurement_per_day(csv_rows):
 
 
 def create_yearly_files(daily_data):
+    """Write selected measurements to one chronologically ordered CSV per year.
+
+    Args:
+        daily_data: Mapping of date strings to RENPHO measurement rows.
+
+    The output files contain ``ID``, ``Date``, ``Time``, ``Stones``, ``Lbs``,
+    ``Kg``, and ``Remarks`` columns. Files are written to ``c:/temp`` with names
+    in the form ``DenWeight-<year>.csv``.
+    """
 
     yearly_rows = defaultdict(list)
 
@@ -157,6 +193,7 @@ def create_yearly_files(daily_data):
 
 
 def main():
+    """Run the RENPHO export conversion with the configured local paths."""
 
     source_file = Path(
         "c:/temp/RENPHO-Health-2026-12-14.csv"
