@@ -141,6 +141,10 @@
       white-space: nowrap;
     }
 
+    table.splits td.cumulative-better {
+      background: #edf7ec;
+    }
+
     table.splits th:first-child,
     table.splits td:first-child {
       text-align: left;
@@ -458,9 +462,11 @@
       const numRows = Math.max(splitsA.length, splitsB ? splitsB.length : 0);
       for (let i = 0; i < numRows; i++) {
         const sa = splitsA[i], sb = splitsB ? splitsB[i] : null;
+        const betterA = b && sa && sb && sa.cumSec < sb.cumSec;
+        const betterB = b && sa && sb && sb.cumSec < sa.cumSec;
         html += '<tr><td>' + (i + 1) + '</td>';
-        html += '<td class="cumulative-cell">' + (sa ? formatDuration(sa.cumSec) : '--') + '</td>';
-        if (b) html += '<td class="cumulative-cell">' + (sb ? formatDuration(sb.cumSec) : '--') + '</td>';
+        html += '<td class="cumulative-cell' + (betterA ? ' cumulative-better' : '') + '">' + (sa ? formatDuration(sa.cumSec) : '--') + '</td>';
+        if (b) html += '<td class="cumulative-cell' + (betterB ? ' cumulative-better' : '') + '">' + (sb ? formatDuration(sb.cumSec) : '--') + '</td>';
         html += '<td>' + (sa ? formatPace(sa.pace) : '--') + '</td>';
         if (b) html += '<td>' + (sb ? formatPace(sb.pace) : '--') + '</td>';
         html += '<td>' + (sa && sa.avgHr ? Math.round(sa.avgHr) : '--') + '</td>';
