@@ -141,6 +141,11 @@
       white-space: nowrap;
     }
 
+    table.splits .metric-group-header,
+    table.splits .run-label {
+      text-align: center;
+    }
+
     table.splits td.cumulative-better,
     table.splits td.metric-better {
       background: #edf7ec;
@@ -452,14 +457,32 @@
       }
 
       // Splits table
-      html += '<table class="splits"><thead><tr><th>Km</th><th class="cumulative-header"' + (b ? ' colspan="2"' : '') + '>Cumulative</th><th>Pace' + (b ? ' (A)' : '') + '</th>' +
-        (b ? '<th>Pace (B)</th>' : '') +
-        '<th>HR' + (b ? ' (A)' : '') + '</th>' + (b ? '<th>HR (B)</th>' : '') +
-        '<th>Cadence' + (b ? ' (A)' : '') + '</th>' + (b ? '<th>Cadence (B)</th>' : '') +
-        '<th>Cadence SD' + (b ? ' (A)' : '') + '</th>' + (b ? '<th>Cadence SD (B)</th>' : '') +
-        '<th>Ground Contact' + (b ? ' (A)' : '') + '</th>' + (b ? '<th>Ground Contact (B)</th>' : '') +
-        '<th>Stride Length' + (b ? ' (A)' : '') + '</th>' + (b ? '<th>Stride Length (B)</th>' : '') +
-        '</tr></thead><tbody>';
+      html += '<table class="splits"><thead>';
+      if (b) {
+        const groupedHeaders = [
+          'Cumulative',
+          'Pace',
+          'HR',
+          'Cadence',
+          'Cadence SD',
+          'Ground Contact',
+          'Stride Length',
+        ];
+        html += '<tr><th rowspan="2">Km</th>' +
+          groupedHeaders.map(label =>
+            '<th class="metric-group-header' + (label === 'Cumulative' ? ' cumulative-header' : '') + '" colspan="2">' +
+            label + '</th>'
+          ).join('') +
+          '</tr><tr>';
+        groupedHeaders.forEach(() => {
+          html += '<th class="run-label">A</th><th class="run-label">B</th>';
+        });
+        html += '</tr>';
+      } else {
+        html += '<tr><th>Km</th><th class="cumulative-header">Cumulative</th><th>Pace</th>' +
+          '<th>HR</th><th>Cadence</th><th>Cadence SD</th><th>Ground Contact</th><th>Stride Length</th></tr>';
+      }
+      html += '</thead><tbody>';
       const numRows = Math.max(splitsA.length, splitsB ? splitsB.length : 0);
       for (let i = 0; i < numRows; i++) {
         const sa = splitsA[i], sb = splitsB ? splitsB[i] : null;
