@@ -136,8 +136,8 @@
       border-right: none;
     }
 
-    table.splits th:nth-child(2),
-    table.splits td:nth-child(2) {
+    table.splits .cumulative-header,
+    table.splits .cumulative-cell {
       white-space: nowrap;
     }
 
@@ -447,7 +447,7 @@
       }
 
       // Splits table
-      html += '<table class="splits"><thead><tr><th>Km</th><th>Cumulative</th><th>Pace' + (b ? ' (A)' : '') + '</th>' +
+      html += '<table class="splits"><thead><tr><th>Km</th><th class="cumulative-header"' + (b ? ' colspan="2"' : '') + '>Cumulative</th><th>Pace' + (b ? ' (A)' : '') + '</th>' +
         (b ? '<th>Pace (B)</th>' : '') +
         '<th>HR' + (b ? ' (A)' : '') + '</th>' + (b ? '<th>HR (B)</th>' : '') +
         '<th>Cadence' + (b ? ' (A)' : '') + '</th>' + (b ? '<th>Cadence (B)</th>' : '') +
@@ -459,7 +459,8 @@
       for (let i = 0; i < numRows; i++) {
         const sa = splitsA[i], sb = splitsB ? splitsB[i] : null;
         html += '<tr><td>' + (i + 1) + '</td>';
-        html += '<td>' + (sa ? formatDuration(sa.cumSec) : '--') + (b ? (sb ? ' / ' + formatDuration(sb.cumSec) : ' / --') : '') + '</td>';
+        html += '<td class="cumulative-cell">' + (sa ? formatDuration(sa.cumSec) : '--') + '</td>';
+        if (b) html += '<td class="cumulative-cell">' + (sb ? formatDuration(sb.cumSec) : '--') + '</td>';
         html += '<td>' + (sa ? formatPace(sa.pace) : '--') + '</td>';
         if (b) html += '<td>' + (sb ? formatPace(sb.pace) : '--') + '</td>';
         html += '<td>' + (sa && sa.avgHr ? Math.round(sa.avgHr) : '--') + '</td>';
