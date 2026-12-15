@@ -141,7 +141,8 @@
       white-space: nowrap;
     }
 
-    table.splits td.cumulative-better {
+    table.splits td.cumulative-better,
+    table.splits td.metric-better {
       background: #edf7ec;
     }
 
@@ -464,21 +465,33 @@
         const sa = splitsA[i], sb = splitsB ? splitsB[i] : null;
         const betterA = b && sa && sb && sa.cumSec < sb.cumSec;
         const betterB = b && sa && sb && sb.cumSec < sa.cumSec;
+        const betterPaceA = b && sa && sb && sa.pace < sb.pace;
+        const betterPaceB = b && sa && sb && sb.pace < sa.pace;
+        const betterHrA = b && sa && sa.avgHr && sb && sb.avgHr && sa.avgHr < sb.avgHr;
+        const betterHrB = b && sa && sa.avgHr && sb && sb.avgHr && sb.avgHr < sa.avgHr;
+        const betterCadenceA = b && sa && sa.avgSpm != null && sb && sb.avgSpm != null && sa.avgSpm > sb.avgSpm;
+        const betterCadenceB = b && sa && sa.avgSpm != null && sb && sb.avgSpm != null && sb.avgSpm > sa.avgSpm;
+        const betterCadenceSdA = b && sa && sa.sdSpm != null && sb && sb.sdSpm != null && sa.sdSpm < sb.sdSpm;
+        const betterCadenceSdB = b && sa && sa.sdSpm != null && sb && sb.sdSpm != null && sb.sdSpm < sa.sdSpm;
+        const betterGctA = b && sa && sa.avgGct != null && sb && sb.avgGct != null && sa.avgGct < sb.avgGct;
+        const betterGctB = b && sa && sa.avgGct != null && sb && sb.avgGct != null && sb.avgGct < sa.avgGct;
+        const betterStrideA = b && sa && sa.avgStride != null && sb && sb.avgStride != null && sa.avgStride > sb.avgStride;
+        const betterStrideB = b && sa && sa.avgStride != null && sb && sb.avgStride != null && sb.avgStride > sa.avgStride;
         html += '<tr><td>' + (i + 1) + '</td>';
         html += '<td class="cumulative-cell' + (betterA ? ' cumulative-better' : '') + '">' + (sa ? formatDuration(sa.cumSec) : '--') + '</td>';
         if (b) html += '<td class="cumulative-cell' + (betterB ? ' cumulative-better' : '') + '">' + (sb ? formatDuration(sb.cumSec) : '--') + '</td>';
-        html += '<td>' + (sa ? formatPace(sa.pace) : '--') + '</td>';
-        if (b) html += '<td>' + (sb ? formatPace(sb.pace) : '--') + '</td>';
-        html += '<td>' + (sa && sa.avgHr ? Math.round(sa.avgHr) : '--') + '</td>';
-        if (b) html += '<td>' + (sb && sb.avgHr ? Math.round(sb.avgHr) : '--') + '</td>';
-        html += '<td>' + (sa && sa.avgSpm ? sa.avgSpm.toFixed(1) : '--') + '</td>';
-        if (b) html += '<td>' + (sb && sb.avgSpm ? sb.avgSpm.toFixed(1) : '--') + '</td>';
-        html += '<td>' + (sa && sa.sdSpm != null ? sa.sdSpm.toFixed(2) : '--') + '</td>';
-        if (b) html += '<td>' + (sb && sb.sdSpm != null ? sb.sdSpm.toFixed(2) : '--') + '</td>';
-        html += '<td>' + (sa && sa.avgGct != null ? Math.round(sa.avgGct) + ' ms' : '--') + '</td>';
-        if (b) html += '<td>' + (sb && sb.avgGct != null ? Math.round(sb.avgGct) + ' ms' : '--') + '</td>';
-        html += '<td>' + (sa && sa.avgStride != null ? sa.avgStride.toFixed(2) + ' m' : '--') + '</td>';
-        if (b) html += '<td>' + (sb && sb.avgStride != null ? sb.avgStride.toFixed(2) + ' m' : '--') + '</td>';
+        html += '<td class="metric-cell' + (betterPaceA ? ' metric-better' : '') + '">' + (sa ? formatPace(sa.pace) : '--') + '</td>';
+        if (b) html += '<td class="metric-cell' + (betterPaceB ? ' metric-better' : '') + '">' + (sb ? formatPace(sb.pace) : '--') + '</td>';
+        html += '<td class="metric-cell' + (betterHrA ? ' metric-better' : '') + '">' + (sa && sa.avgHr ? Math.round(sa.avgHr) : '--') + '</td>';
+        if (b) html += '<td class="metric-cell' + (betterHrB ? ' metric-better' : '') + '">' + (sb && sb.avgHr ? Math.round(sb.avgHr) : '--') + '</td>';
+        html += '<td class="metric-cell' + (betterCadenceA ? ' metric-better' : '') + '">' + (sa && sa.avgSpm ? sa.avgSpm.toFixed(1) : '--') + '</td>';
+        if (b) html += '<td class="metric-cell' + (betterCadenceB ? ' metric-better' : '') + '">' + (sb && sb.avgSpm ? sb.avgSpm.toFixed(1) : '--') + '</td>';
+        html += '<td class="metric-cell' + (betterCadenceSdA ? ' metric-better' : '') + '">' + (sa && sa.sdSpm != null ? sa.sdSpm.toFixed(2) : '--') + '</td>';
+        if (b) html += '<td class="metric-cell' + (betterCadenceSdB ? ' metric-better' : '') + '">' + (sb && sb.sdSpm != null ? sb.sdSpm.toFixed(2) : '--') + '</td>';
+        html += '<td class="metric-cell' + (betterGctA ? ' metric-better' : '') + '">' + (sa && sa.avgGct != null ? Math.round(sa.avgGct) + ' ms' : '--') + '</td>';
+        if (b) html += '<td class="metric-cell' + (betterGctB ? ' metric-better' : '') + '">' + (sb && sb.avgGct != null ? Math.round(sb.avgGct) + ' ms' : '--') + '</td>';
+        html += '<td class="metric-cell' + (betterStrideA ? ' metric-better' : '') + '">' + (sa && sa.avgStride != null ? sa.avgStride.toFixed(2) + ' m' : '--') + '</td>';
+        if (b) html += '<td class="metric-cell' + (betterStrideB ? ' metric-better' : '') + '">' + (sb && sb.avgStride != null ? sb.avgStride.toFixed(2) + ' m' : '--') + '</td>';
         html += '</tr>';
       }
       html += '</tbody></table>';
